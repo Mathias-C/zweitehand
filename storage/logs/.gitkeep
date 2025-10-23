@@ -1,0 +1,2 @@
+# This directory stores automation job logs
+# Each job gets its own log file named <job_id>.log

@@ -1,0 +1,130 @@
+# Zweitehand Project - Complete File Treezsh: command not found: tree
+
+
+```
+zweitehand/
+├── .github/
+│   └── copilot-instructions.md       # AI agent development instructions
+│
+├── backend/                           # FastAPI Backend
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py                   # API routes, FastAPI app, job endpoints
+│   │   └── automation/
+│   │       ├── __init__.py
+│   │       ├── orchestrator.py       # Multi-platform automation coordinator
+│   │       ├── job_manager.py        # Job state tracking & persistence
+│   │       ├── ebay_automation.py    # eBay Kleinanzeigen Selenium automation
+│   │       └── vinted_automation.py  # Vinted Selenium automation
+│   ├── tests/
+│   │   ├── __init__.py
+│   │   └── test_api.py               # Pytest test suite
+│   ├── Dockerfile                    # Backend container image
+│   ├── requirements.txt              # Python dependencies
+│   └── requirements-dev.txt          # Development/testing dependencies
+│
+├── frontend/                          # React + Vite Frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── UploadForm.jsx        # Listing creation form component
+│   │   │   └── LogsView.jsx          # Job monitoring & logs component
+│   │   ├── ApiClient.js              # Backend API client functions
+│   │   ├── App.jsx                   # Main application component
+│   │   ├── main.jsx                  # React entry point
+│   │   └── index.css                 # Tailwind CSS imports
+│   ├── index.html                    # HTML template
+│   ├── vite.config.js                # Vite build configuration
+│   ├── tailwind.config.js            # Tailwind CSS configuration
+│   ├── postcss.config.js             # PostCSS configuration
+│   ├── package.json                  # Node dependencies & scripts
+│   ├── Dockerfile                    # Frontend container image
+│   └── nginx.conf                    # Nginx production server config
+│
+├── storage/                           # Local file storage
+│   ├── images/                       # Uploaded product images
+│   │   └── .gitkeep
+│   └── logs/                         # Automation job logs
+│       └── .gitkeep
+│
+├── docker-compose.yml                # Multi-service orchestration
+├── .env.example                      # Environment variable template
+├── .gitignore                        # Git ignore rules
+├── run_local.sh                      # Host automation mode launcher
+├── run_container_mode.sh             # Container automation mode launcher
+├── LICENSE                           # MIT License
+└── README.md                         # Comprehensive project documentation
+```
+
+## File Count Summary
+
+- **Backend**: 11 files (7 Python modules, 2 Docker configs, 2 requirements)
+- **Frontend**: 14 files (7 JS/JSX components, 7 config files)
+- **Infrastructure**: 5 files (Docker, scripts, env)
+- **Documentation**: 3 files (README, instructions, license)
+- **Total**: 33 core project files
+
+## Key Technologies
+
+### Backend Stack
+- FastAPI 0.115.0 - Web framework
+- Uvicorn 0.30.6 - ASGI server
+- Selenium 4.25.0 - Browser automation
+- Pydantic 2.9.2 - Data validation
+- Python 3.11+ - Runtime
+
+### Frontend Stack
+- React 18.3.1 - UI framework
+- Vite 5.4.1 - Build tool & dev server
+- Tailwind CSS 3.4.10 - Styling
+- Node.js 18+ - Runtime
+
+### Infrastructure
+- Docker & Docker Compose - Containerization
+- ChromeDriver - Browser automation driver
+- Nginx - Production web server (containerized)
+
+## Quick Reference
+
+### Start the Application
+```bash
+./run_local.sh              # Recommended: Host automation mode
+./run_container_mode.sh     # Optional: Container automation mode
+```
+
+### Development Commands
+```bash
+# Backend
+cd backend && uvicorn app.main:app --reload
+
+# Frontend  
+cd frontend && npm run dev
+
+# Tests
+cd backend && pytest -v
+```
+
+### Access Points
+- Frontend UI: http://localhost:3000
+- Backend API: http://localhost:8000
+- API Docs: http://localhost:8000/docs
+- VNC (container mode): http://localhost:7900
+
+## Architecture Highlights
+
+1. **No Database**: File-based storage for simplicity
+2. **Background Jobs**: Async task execution via FastAPI BackgroundTasks
+3. **Real-time Logs**: File-based logging with frontend polling
+4. **Two Automation Modes**: Host (visible browser) vs Container (VNC)
+5. **Dry Run Mode**: Test automation without submission
+6. **CAPTCHA Handling**: Automatic pause for manual intervention
+7. **Modular Design**: Easy to add new marketplace platforms
+
+## Next Steps
+
+1. Copy `.env.example` to `.env` and configure credentials
+2. Install ChromeDriver matching your Chrome version
+3. Run `./run_local.sh` to start the application
+4. Open http://localhost:3000 and create your first listing
+5. Test with dry-run mode before going live
+
+For detailed setup instructions, troubleshooting, and usage guides, see [README.md](README.md).

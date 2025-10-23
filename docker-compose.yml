@@ -1,0 +1,79 @@
+# Docker Compose configuration for Zweitehand
+# 
+# This file provides two operational modes:
+# 1. Host automation mode (default): Selenium runs on host machine
+# 2. Container automation mode: Selenium runs in a container with VNC
+#
+# To use container mode:
+#   - Set AUTOMATION_MODE=container in .env
+#   - Uncomment the selenium service below
+#   - Access browser via VNC at localhost:7900 (password: secret)
+
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - EBAY_USERNAME=${EBAY_USERNAME}
+      - EBAY_PASSWORD=${EBAY_PASSWORD}
+      - VINTED_EMAIL=${VINTED_EMAIL}
+      - VINTED_PASSWORD=${VINTED_PASSWORD}
+      - AUTOMATION_MODE=${AUTOMATION_MODE:-host}
+      - CHROMEDRIVER_PATH=/usr/local/bin/chromedriver  # Container's internal path
+      - SELENIUM_HOST=selenium
+      - SELENIUM_PORT=4444
+      - DRY_RUN=${DRY_RUN:-false}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+    volumes:
+      # Mount storage for persistence
+      - ./storage:/app/storage
+      # Mount ChromeDriver from host (for host automation mode)
+      # Adjust path as needed for your system
+      - ${CHROMEDRIVER_PATH:-/opt/homebrew/bin/chromedriver}:/usr/local/bin/chromedriver:ro
+    networks:
+      - zweitehand-network
+    depends_on:
+      - selenium  # Selenium container needed for automation
+    restart: unless-stopped
+
+  # Frontend React app
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    environment:
+      - VITE_API_URL=http://localhost:${BACKEND_PORT:-8000}
+    networks:
+      - zweitehand-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Selenium Chrome (for containerized automation)
+  # This service provides Chrome browser in a container with VNC for viewing
+  # Using official selenium/standalone-chrome image from github.com/SeleniumHQ/docker-selenium
+  selenium:
+    image: selenium/standalone-chrome:latest  # Or use 'chromium' for open-source version
+    ports:
+      - "4444:4444"  # Selenium WebDriver port
+      - "7900:7900"  # VNC port (view browser at http://localhost:7900)
+    shm_size: 2gb  # Shared memory for Chrome
+    environment:
+      - SE_VNC_NO_PASSWORD=1  # Remove password requirement for VNC (dev only!)
+      - SE_NODE_MAX_SESSIONS=2
+      - SE_NODE_SESSION_TIMEOUT=300
+    networks:
+      - zweitehand-network
+    restart: unless-stopped
+
+networks:
+  zweitehand-network:
+    driver: bridge
